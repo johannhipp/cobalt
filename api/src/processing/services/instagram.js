@@ -126,6 +126,7 @@ export default function instagram(obj) {
         const mediaInfo = await fetch(`https://i.instagram.com/api/v1/media/${mediaId}/info/`, {
             headers: {
                 ...mobileHeaders,
+                ...(cookie && { 'x-ig-app-id': commonHeaders['x-ig-app-id'] }),
                 ...( token && { authorization: `Bearer ${token}` } ),
                 cookie
             },
@@ -415,8 +416,14 @@ export default function instagram(obj) {
 
     async function getPost(id, alwaysProxy) {
         const hasData = (data) => data
-                                    && data.gql_data !== null
-                                    && data?.gql_data?.xdt_shortcode_media !== null;
+                                    && data.status !== 'fail'
+                                    && (
+                                        data?.gql_data?.xdt_shortcode_media
+                                        || data?.gql_data?.shortcode_media
+                                        || data?.video_versions
+                                        || data?.image_versions2
+                                        || data?.carousel_media
+                                    );
         let data, result;
         try {
             const cookie = getCookie('instagram');
